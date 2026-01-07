@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>运营专家陪伴 - 桌面端 Web SaaS 原型</title>
+  <style>
+    :root {
+      --bg: #f5f8ff;
+      --card: #ffffff;
+      --primary: #2b64f2;
+      --text: #1b2430;
+      --muted: #6c7a92;
+      --border: #e2e8f5;
+      --shadow: 0 8px 24px rgba(23, 57, 147, 0.08);
+      --radius: 12px;
+      --spacing: 8px;
+      --font: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .layout { display: flex; width: 100%; }
+
+    .sidebar {
+      width: 260px;
+      background: #0f2c6e;
+      color: #eaf0ff;
+      padding: calc(var(--spacing) * 2);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 1.5);
+      box-shadow: 4px 0 24px rgba(5, 24, 66, 0.25);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge { padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,0.1); font-size: 12px; }
+
+    .nav-group-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #8ea5dc;
+      margin-top: var(--spacing);
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #eaf0ff;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,0.08); transform: translateX(2px); }
+    .nav-item.active { background: linear-gradient(120deg, #2b64f2, #3f8cff); box-shadow: var(--shadow); }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 72px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 calc(var(--spacing) * 2);
+      box-shadow: 0 2px 12px rgba(13, 35, 79, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      gap: var(--spacing);
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing);
+      background: #f3f6ff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      width: 40%;
+      min-width: 280px;
+    }
+
+    .search input { border: none; background: transparent; width: 100%; outline: none; font-size: 14px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1.5);
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #f3f6ff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: #f3f6ff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+    .dot { position: absolute; top: 8px; right: 10px; width: 8px; height: 8px; background: #ff6b6b; border-radius: 50%; }
+
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(140deg, #2b64f2, #80b7ff); color: #fff; display: grid; place-items: center; font-weight: 700; letter-spacing: 0.5px; box-shadow: var(--shadow); }
+
+    .content { padding: calc(var(--spacing) * 2); overflow-y: auto; height: calc(100vh - 72px); }
+
+    .grid { display: grid; gap: calc(var(--spacing) * 2); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: calc(var(--spacing) * 2);
+      box-shadow: var(--shadow);
+    }
+
+    h2 { margin: 0 0 var(--spacing) 0; font-size: 20px; }
+    h3 { margin: 0 0 calc(var(--spacing) * 1.5) 0; font-size: 16px; color: var(--text); }
+    p { margin: 4px 0; color: var(--muted); font-size: 14px; }
+
+    .tag { padding: 4px 10px; border-radius: 10px; background: #eef3ff; color: var(--primary); font-size: 12px; font-weight: 600; }
+    .chip { padding: 6px 10px; border-radius: 10px; background: #f0f4ff; color: #3558c8; font-weight: 600; font-size: 13px; }
+    .btn {
+      background: linear-gradient(120deg, #2b64f2, #4e8afc);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(24, 90, 204, 0.18); }
+    .btn.secondary { background: #eef3ff; color: #2b64f2; border: 1px solid #dce5ff; box-shadow: none; }
+
+    .list { display: flex; flex-direction: column; gap: var(--spacing); }
+    .list-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #f8faff; border: 1px solid var(--border); border-radius: 12px; }
+
+    .progress { width: 100%; height: 8px; background: #eef2fb; border-radius: 8px; overflow: hidden; }
+    .progress span { display: block; height: 100%; border-radius: 8px; }
+
+    .page-section { display: none; flex-direction: column; gap: calc(var(--spacing) * 2); }
+    .page-section.active { display: flex; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .timeline { position: relative; padding-left: 24px; display: flex; flex-direction: column; gap: var(--spacing); }
+    .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: #dce5ff; }
+    .timeline-item { position: relative; padding: 10px 12px; background: #f8faff; border: 1px solid var(--border); border-radius: 12px; }
+    .timeline-item::before { content: ''; position: absolute; left: -16px; top: 14px; width: 10px; height: 10px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 0 4px #e5edff; }
+
+    .split { display: grid; grid-template-columns: 1.2fr 1fr; gap: calc(var(--spacing) * 2); }
+
+    .drawer, .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .drawer-panel {
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+      width: 420px;
+      background: var(--card);
+      box-shadow: -12px 0 32px rgba(9, 27, 84, 0.25);
+      padding: calc(var(--spacing) * 2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing);
+    }
+
+    .modal-card { background: var(--card); padding: 24px; border-radius: 14px; width: 420px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: var(--spacing); margin-top: var(--spacing); }
+
+    .platform-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--spacing); }
+
+    .status-pill { padding: 6px 10px; border-radius: 10px; font-weight: 600; font-size: 12px; }
+    .status-ready { background: #e6f3ff; color: #1d70f7; }
+    .status-pending { background: #fff4e5; color: #c56a00; }
+    .status-block { background: #ffe6e6; color: #c20038; }
+
+    .canvas-wrap { background: #f8faff; border: 1px solid var(--border); border-radius: 12px; padding: var(--spacing); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="logo">🚀 运营专家陪伴 <span class="badge">SaaS 桌面版</span></div>
+      <div>
+        <div class="nav-group-title">工作台</div>
+        <div class="nav-item active" data-section="dashboard">个人工作台</div>
+      </div>
+      <div>
+        <div class="nav-group-title">智能协同</div>
+        <div class="nav-item" data-section="okr-gen">智能OKR</div>
+        <div class="nav-item" data-section="okr-manage">OKR管理</div>
+        <div class="nav-item" data-section="progress-track">进度跟踪</div>
+      </div>
+      <div>
+        <div class="nav-group-title">商品运营</div>
+        <div class="nav-item" data-section="new-product">新品开发</div>
+        <div class="nav-item" data-section="diagnosis">智能诊断</div>
+      </div>
+      <div>
+        <div class="nav-group-title">经营增长</div>
+        <div class="nav-item" data-section="ad-growth">付费投流</div>
+      </div>
+      <div>
+        <div class="nav-group-title">数据与资产</div>
+        <div class="nav-item" data-section="data-brain">数据大脑</div>
+        <div class="nav-item" data-section="factory">超级工厂</div>
+        <div class="nav-item" data-section="experts">专家中心</div>
+        <div class="nav-item" data-section="assets">数字资产</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="search">
+          🔍
+          <input type="text" placeholder="全局搜索：商品、计划、OKR、专家、数据" />
+        </div>
+        <div class="toolbar">
+          <select class="pill" aria-label="角色切换">
+            <option>店长 / 总经理</option>
+            <option>运营总监</option>
+            <option>渠道投流主管</option>
+            <option>品牌内容负责人</option>
+          </select>
+          <div class="pill">智能助手：始终开启</div>
+          <div class="icon-btn" title="消息中心"><span class="dot"></span>💬</div>
+          <div class="icon-btn" title="快速创建">＋</div>
+          <div class="avatar">YX</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page-section active" id="dashboard">
+          <h2>个人工作台</h2>
+          <div class="grid grid-3">
+            <div class="card">
+              <h3>今日待办 · 智能任务</h3>
+              <div class="list">
+                <div class="list-row"><span>同步抖音投流预算 & 下发审批</span><span class="tag">优先</span></div>
+                <div class="list-row"><span>新品「夏日防晒衣」内容包发布</span><span class="status-pill status-ready">进行中</span></div>
+                <div class="list-row"><span>复盘昨日 GMV 下滑 8%，需归因</span><span class="status-pill status-pending">待确认</span></div>
+                <div class="list-row"><span>OKR 周度 Check-in</span><span class="status-pill status-ready">今日 17:00</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>我的 OKR 进度摘要</h3>
+              <p>本季度目标完成度 62%，智能预估达成 87%</p>
+              <div class="list">
+                <div>
+                  <div class="list-row" style="background: transparent; padding:0; border:none;">
+                    <span>提升店铺 GMV</span><span class="tag">62%</span>
+                  </div>
+                  <div class="progress"><span style="width:62%; background: linear-gradient(90deg, #2b64f2, #5aa1ff);"></span></div>
+                </div>
+                <div>
+                  <div class="list-row" style="background: transparent; padding:0; border:none;">
+                    <span>新品成交 2000 单</span><span class="tag">70%</span>
+                  </div>
+                  <div class="progress"><span style="width:70%; background: linear-gradient(90deg, #3f8cff, #8cc3ff);"></span></div>
+                </div>
+                <div>
+                  <div class="list-row" style="background: transparent; padding:0; border:none;">
+                    <span>投流 ROI≥3.2</span><span class="tag">56%</span>
+                  </div>
+                  <div class="progress"><span style="width:56%; background: linear-gradient(90deg, #4f9bff, #b7d6ff);"></span></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>预警与提醒</h3>
+              <div class="list">
+                <div class="list-row"><span>「抖音-短视频」转化成本升高 12%</span><span class="status-pill status-block">需调整</span></div>
+                <div class="list-row"><span>「天猫-直通车」核心词展现下降</span><span class="status-pill status-pending">监控中</span></div>
+                <div class="list-row"><span>库存预警：夏季防晒衣 XS 低于阈值</span><span class="tag">补货建议</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>最近使用的专家与工具</h3>
+            <div class="grid grid-4">
+              <div class="list-row"><span>🔧 内容生成专家</span><span class="chip">AI 图文+脚本</span></div>
+              <div class="list-row"><span>📊 投流策略专家</span><span class="chip">多平台对比</span></div>
+              <div class="list-row"><span>📈 数据大脑问答</span><span class="chip">GMV 归因</span></div>
+              <div class="list-row"><span>🧭 渠道种草工具包</span><span class="chip">小红书/抖音</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="okr-gen">
+          <h2>智能协同 · 智能OKR</h2>
+          <div class="split">
+            <div class="card">
+              <h3>输入目标，AI 生成 OKR 树</h3>
+              <div class="grid grid-2">
+                <div>
+                  <p>业务目标</p>
+                  <input id="okrTarget" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--border);" placeholder="例：Q3 GMV 提升 30%，ROI≥3.2" />
+                </div>
+                <div>
+                  <p>周期</p>
+                  <select id="okrCycle" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--border);">
+                    <option>2024 Q3</option>
+                    <option>2024 Q4</option>
+                  </select>
+                </div>
+                <div>
+                  <p>业务背景</p>
+                  <textarea id="okrBackground" rows="3" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--border);" placeholder="输入行业、渠道、预算约束等"></textarea>
+                </div>
+                <div>
+                  <p>角色视角</p>
+                  <select id="okrRole" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--border);">
+                    <option>店长/总经理</option>
+                    <option>主管</option>
+                    <option>员工</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex; gap: var(--spacing); margin-top: var(--spacing);">
+                <button class="btn" onclick="generateOKR()">AI 生成 OKR 树</button>
+                <button class="btn secondary">保存草稿</button>
+                <button class="btn secondary" onclick="openPublishModal()">发布并分发</button>
+              </div>
+              <p style="margin-top: var(--spacing);">发布前将自动校验权限范围，并提醒涉及的专家/工具。</p>
+            </div>
+            <div class="card" id="okrTree">
+              <h3>生成结果</h3>
+              <div class="list" id="okrResult">
+                <div class="list-row"><span>O1 提升 GMV 30%</span><span class="tag">全局</span></div>
+                <div class="list-row" style="margin-left:12px;">KR1 GMV 目标：1200w｜负责人：店长｜截止 09/30</div>
+                <div class="list-row" style="margin-left:12px;">KR2 ROI≥3.2｜负责人：投流主管｜截止 09/30</div>
+                <div class="list-row"><span>O2 新品月销 2000 单</span><span class="tag">商品运营</span></div>
+                <div class="list-row" style="margin-left:12px;">KR1 完成 3 条爆款短视频｜负责人：内容负责人</div>
+                <div class="list-row" style="margin-left:12px;">KR2 渠道种草 20 篇｜负责人：品牌同学</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="okr-manage">
+          <h2>智能协同 · OKR 管理</h2>
+          <div class="split">
+            <div class="card">
+              <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3>角色视图切换</h3>
+                <select class="pill" aria-label="视角"><option>店长：全局</option><option>主管：我与下属</option><option>员工：我的 KR</option></select>
+              </div>
+              <div class="list">
+                <div class="list-row"><span>O1 提升 GMV 30%</span><span class="status-pill status-ready">编辑</span></div>
+                <div class="list-row" style="margin-left:12px;"><span>KR1 直播 GMV 600w</span><span class="status-pill status-pending">提交审批</span></div>
+                <div class="list-row" style="margin-left:12px;"><span>KR2 ROI≥3.2</span><span class="status-pill status-ready">编辑</span></div>
+                <div class="list-row"><span>O2 新品月销 2000 单</span><span class="status-pill status-ready">编辑</span></div>
+                <div class="list-row" style="margin-left:12px;"><span>KR1 内容曝光 500w</span><span class="status-pill status-block">只读</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>指标详情</h3>
+              <div class="list">
+                <div class="list-row"><span>负责人</span><span>运营总监 · 陈璐</span></div>
+                <div class="list-row"><span>截止日期</span><span>2024-09-30</span></div>
+                <div class="list-row"><span>进度</span><span class="tag">62%</span></div>
+                <div class="progress"><span style="width:62%; background: linear-gradient(90deg,#2b64f2,#7fb0ff);"></span></div>
+                <div class="list-row"><span>关键指标</span><span>GMV、ROI、转化成本、付费渗透</span></div>
+                <div class="list-row"><span>协作人</span><span>投流主管、内容负责人、供应链</span></div>
+                <div style="display:flex; gap: var(--spacing);">
+                  <button class="btn secondary">编辑指标</button>
+                  <button class="btn">提交审批</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="progress-track">
+          <h2>智能协同 · 进度跟踪</h2>
+          <div class="split">
+            <div class="card">
+              <h3>OKR 树 + 风险</h3>
+              <div class="list">
+                <div class="list-row"><span>O1 提升 GMV 30%</span><span class="tag">62%</span></div>
+                <div class="list-row" style="margin-left:12px;"><span>KR1 直播 GMV</span><span class="status-pill status-ready">正常</span></div>
+                <div class="list-row" style="margin-left:12px;"><span>KR2 ROI≥3.2</span><span class="status-pill status-block">阻塞</span></div>
+                <div class="list-row" style="margin-left:24px;">风险：抖音转化成本 20%↑，待优化素材/人群</div>
+              </div>
+              <h3>风险/阻塞记录</h3>
+              <div class="timeline">
+                <div class="timeline-item">周度 W2：ROI 2.8，触发预警，AI 推荐「素材复用+人群扩量」</div>
+                <div class="timeline-item">周度 W3：上线新品短视频 3 条，转化成本下降 9%</div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>周度 Check-in 时间线</h3>
+              <div class="timeline">
+                <div class="timeline-item">本周：GMV 进度 65%，风险关闭 1 项</div>
+                <div class="timeline-item">上周：完成直播大场复盘，发现加购率瓶颈</div>
+                <div class="timeline-item">下周计划：开启 A/B 创意实验 + 联动客服话术</div>
+              </div>
+              <button class="btn" style="margin-top: var(--spacing);">一键生成周报</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="new-product">
+          <h2>商品运营 · 新品开发</h2>
+          <div class="grid grid-3">
+            <div class="card"><h3>投入情况</h3><p>预算：¥500k｜人力：4 人｜周期：60 天</p></div>
+            <div class="card"><h3>约束条件</h3><p>客单 199-299｜面料现货｜物流 24H 发货</p></div>
+            <div class="card"><h3>目标渠道</h3><p>抖音短视频、淘宝搜索、小红书种草</p></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+              <h3>AI 推荐新品（3-5 款）</h3>
+              <button class="btn secondary">刷新推荐</button>
+            </div>
+            <div class="grid grid-3">
+              <div class="list-row" style="align-items:flex-start; flex-direction:column; gap:6px;">
+                <strong>冰感防晒外套｜定价 ¥259</strong>
+                <p>推荐理由：夏季热搜 + 轻运动人群；可联动户外、通勤场景</p>
+                <div class="chip">确认 IDEA</div>
+              </div>
+              <div class="list-row" style="align-items:flex-start; flex-direction:column; gap:6px;">
+                <strong>可折叠遮阳帽｜定价 ¥169</strong>
+                <p>推荐理由：便携+拍照属性，小红书话题热度高</p>
+                <div class="chip">确认 IDEA</div>
+              </div>
+              <div class="list-row" style="align-items:flex-start; flex-direction:column; gap:6px;">
+                <strong>冰丝速干T｜定价 ¥139</strong>
+                <p>推荐理由：跑步/健身需求；ROI 预估 3.5</p>
+                <div class="chip">确认 IDEA</div>
+              </div>
+            </div>
+            <div class="list" style="margin-top: var(--spacing);">
+              <div class="list-row"><span>内容创建工具包</span><span class="tag">脚本/口播/图文</span></div>
+              <div class="list-row"><span>渠道种草工具包</span><span class="tag">达人/关键词/素材库</span></div>
+              <div class="list-row"><span>营销方案推荐</span><span class="tag">节奏+预算+拉新</span></div>
+              <div class="list-row"><span>销售工具包</span><span class="tag">客服话术/优惠组合</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="diagnosis">
+          <h2>商品运营 · 智能诊断</h2>
+          <div class="card">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+              <h3>商品列表 & 生命周期</h3>
+              <button class="btn secondary" onclick="openDrawer('价格变更审批已自动同步 OKR')">触发调价</button>
+            </div>
+            <table>
+              <thead><tr><th>商品</th><th>生命周期</th><th>关键指标</th><th>诊断建议</th><th>动作</th></tr></thead>
+              <tbody>
+                <tr><td>冰感防晒外套</td><td>新品</td><td>转化 3.1% / ROI 2.8</td><td>调价 -10%，补货，强化达人测评</td><td><button class="btn secondary" onclick="openDrawer('冰感防晒外套调价自动进入审批流，已同步 OKR-KR2')">调价审批</button></td></tr>
+                <tr><td>夏日运动背心</td><td>成长期</td><td>转化 4.5% / ROI 3.6</td><td>加大投流预算 15%，优化创意</td><td><button class="btn secondary" onclick="openDrawer('加大预算，同步到 投流 ROI≥3.2 KR')">预算调整</button></td></tr>
+                <tr><td>经典休闲裤</td><td>成熟</td><td>转化 2.1% / ROI 3.0</td><td>内容焕新，提升加购率</td><td><button class="btn secondary" onclick="openDrawer('内容焕新任务已推送到内容团队看板')">内容任务</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page-section" id="ad-growth">
+          <h2>经营增长 · 付费投流</h2>
+          <div class="grid grid-3">
+            <div class="card"><h3>投流消耗</h3><p>¥ 320,000｜环比 +8%</p><div class="progress"><span style="width:68%; background: linear-gradient(90deg,#2b64f2,#7fb0ff);"></span></div></div>
+            <div class="card"><h3>GMV</h3><p>¥ 1,050,000｜ROI 3.28</p><div class="progress"><span style="width:75%; background: linear-gradient(90deg,#38bdf8,#5c8dff);"></span></div></div>
+            <div class="card"><h3>转化成本</h3><p>¥ 38｜环比 -6%</p><div class="progress"><span style="width:54%; background: linear-gradient(90deg,#3f8cff,#8cc3ff);"></span></div></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card">
+              <h3>趋势对比</h3>
+              <div class="canvas-wrap"><canvas id="trendChart" height="200"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>平台 ROI 对比</h3>
+              <div class="canvas-wrap"><canvas id="roiChart" height="200"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+              <h3>精细战场 · 平台分区</h3>
+              <div class="pill">快速创建计划</div>
+            </div>
+            <div class="platform-grid">
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>淘宝/天猫</strong>
+                <p>直通车关键词 / 引力魔方 / 万相台</p>
+                <span class="status-pill status-ready">计划 12 个</span>
+              </div>
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>抖音 / 巨量千川</strong>
+                <p>短视频 / 直播 / 搜索</p>
+                <span class="status-pill status-ready">计划 18 个</span>
+              </div>
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>小红书</strong>
+                <p>信息流 / 薯条</p>
+                <span class="status-pill status-pending">计划 6 个</span>
+              </div>
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>腾讯广告</strong>
+                <p>朋友圈 / 公众号</p>
+                <span class="status-pill status-ready">计划 9 个</span>
+              </div>
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>京东快车</strong>
+                <p>商品、店铺、视频</p>
+                <span class="status-pill status-ready">计划 5 个</span>
+              </div>
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>唯品会</strong>
+                <p>场景广告、品牌广告</p>
+                <span class="status-pill status-ready">计划 3 个</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="data-brain">
+          <h2>数据大脑</h2>
+          <div class="grid grid-3">
+            <div class="card"><h3>市场洞察</h3><p>行业大盘 / 竞争格局 / 热搜词云 / 内容热点 / 舆情</p></div>
+            <div class="card"><h3>经营看板</h3><p>核心 / 流量 / 商品 / 用户 / 营销 / 财务 指标</p></div>
+            <div class="card"><h3>智能报告</h3><p>日报周报 / 月季报 / 大促复盘 / 新品上市 / 渠道效能</p></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+              <h3>AI 问答与归因</h3>
+              <div class="pill">示例：为什么 GMV 下降？</div>
+            </div>
+            <div style="display:flex; gap: var(--spacing); margin-top: var(--spacing);">
+              <input id="qaInput" style="flex:1; padding:12px; border-radius:12px; border:1px solid var(--border);" placeholder="输入问题，自动归因+策略建议" />
+              <button class="btn" onclick="answerQA()">生成解答</button>
+            </div>
+            <p id="qaResult" style="margin-top: var(--spacing);">近期 GMV 下降 8% 主要因抖音转化成本上升与新品曝光不足，建议：加大创意实验、联动达人种草、同步 OKR 调整预算。</p>
+          </div>
+          <div class="card">
+            <h3>我的关注与预警</h3>
+            <div class="list">
+              <div class="list-row"><span>GMV 日波动阈值 10%</span><span class="tag">短信+站内</span></div>
+              <div class="list-row"><span>ROI 低于 3.0</span><span class="tag">自动生成待办</span></div>
+              <div class="list-row"><span>新品转化低于 2%</span><span class="tag">推送内容团队</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="factory">
+          <h2>超级工厂</h2>
+          <div class="grid grid-3">
+            <div class="card"><h3>工厂大厅</h3><p>内容生成 / 视觉生成 / 视频生成 / 智能优化 / 批量生产</p></div>
+            <div class="card"><h3>创作空间</h3><p>创意库自动打标、跨平台尺寸适配、创意效果分析</p></div>
+            <div class="card"><h3>素材中心同步</h3><p>优秀成果一键入库、版权与有效期管理</p></div>
+          </div>
+          <div class="card">
+            <h3>模版与批量生产</h3>
+            <div class="list">
+              <div class="list-row"><span>短视频脚本 x12</span><span class="tag">适配抖音/小红书</span></div>
+              <div class="list-row"><span>直播讲稿 x8</span><span class="tag">自动提炼卖点</span></div>
+              <div class="list-row"><span>视觉模版 x16</span><span class="tag">智能裁剪/留白</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="experts">
+          <h2>专家中心</h2>
+          <div class="grid grid-3">
+            <div class="card"><h3>专家广场</h3><p>商品运营 / 投流 / 内容创意 / 财务诊断 / 供应链风控 / 客服</p><p class="chip">智能场景推荐专家组合</p></div>
+            <div class="card"><h3>我的专家团队</h3><p>多专家对话室、专家指令集、协作分工</p></div>
+            <div class="card"><h3>专家工作室</h3><p>配置：角色使命 / 说话风格 / 连接知识库 / 模型选择 / 权限管理</p></div>
+          </div>
+          <div class="card">
+            <h3>专家卡片</h3>
+            <div class="grid grid-3">
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>投流策略专家</strong>
+                <p>底层模型：广告 API + 历史 GMV 数据｜更新时间：7 天前</p>
+                <span class="chip">ROI 诊断 / 预算建议</span>
+              </div>
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>内容创意专家</strong>
+                <p>擅长：短视频脚本 / 直播讲稿 / 种草图文</p>
+                <span class="chip">创意库+效果分析</span>
+              </div>
+              <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                <strong>供应链风控专家</strong>
+                <p>监控：库存周转 / 补货预测 / 风险预警</p>
+                <span class="chip">连接 ERP 数据库</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-section" id="assets">
+          <h2>数字资产</h2>
+          <div class="grid grid-3">
+            <div class="card"><h3>多维表格</h3><p>指标透视、维度切换、联动 OKR 与投流计划</p></div>
+            <div class="card"><h3>知识库</h3><p>标准作业、复盘沉淀、场景提示词、行业洞察</p></div>
+            <div class="card"><h3>素材中心</h3><p>资产归档、品牌元素管理、模板中心、版权与有效期管理</p></div>
+          </div>
+          <div class="card">
+            <h3>资产清单</h3>
+            <table>
+              <thead><tr><th>类型</th><th>名称</th><th>标签</th><th>权限</th></tr></thead>
+              <tbody>
+                <tr><td>表格</td><td>GMV 周报透视</td><td>经营/财务</td><td>团队可见</td></tr>
+                <tr><td>知识</td><td>618 大促复盘</td><td>营销/供应链</td><td>只读</td></tr>
+                <tr><td>素材</td><td>夏季短视频模板</td><td>内容/投流</td><td>可复用</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-panel">
+      <h3>审批流</h3>
+      <p id="drawerContent">调价/预算变更将自动同步到相关 OKR，并触发审批。</p>
+      <div class="list">
+        <div class="list-row"><span>步骤 1</span><span>同步到 OKR 相关 KR</span></div>
+        <div class="list-row"><span>步骤 2</span><span>审批人：店长 → 财务 → 投流主管</span></div>
+        <div class="list-row"><span>步骤 3</span><span>结果推送至待办和消息中心</span></div>
+      </div>
+      <div style="margin-top: auto; display:flex; gap: var(--spacing);">
+        <button class="btn secondary" onclick="closeDrawer()">取消</button>
+        <button class="btn" onclick="closeDrawer()">确认提交</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="publishModal">
+    <div class="modal-card">
+      <h3>发布确认 · 权限范围</h3>
+      <p>请确认将该 OKR 共享给相关角色与团队，发布后将自动下发到个人工作台并触发审批。</p>
+      <div class="list">
+        <label class="list-row" style="cursor:pointer;"><input type="checkbox" checked style="margin-right:8px;">店长/总经理</label>
+        <label class="list-row" style="cursor:pointer;"><input type="checkbox" checked style="margin-right:8px;">运营/投流主管</label>
+        <label class="list-row" style="cursor:pointer;"><input type="checkbox" checked style="margin-right:8px;">内容/商品团队</label>
+        <label class="list-row" style="cursor:pointer;"><input type="checkbox" style="margin-right:8px;">供应链/客服</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn secondary" onclick="closePublishModal()">取消</button>
+        <button class="btn" onclick="closePublishModal()">确认发布</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = document.querySelectorAll('.page-section');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const target = item.dataset.section;
+        sections.forEach(sec => sec.classList.toggle('active', sec.id === target));
+      });
+    });
+
+    function generateOKR() {
+      const target = document.getElementById('okrTarget').value || 'Q3 GMV 提升 30%';
+      const cycle = document.getElementById('okrCycle').value;
+      const background = document.getElementById('okrBackground').value || '行业增长 12%，抖音+小红书为主要渠道';
+      const role = document.getElementById('okrRole').value;
+      const result = document.getElementById('okrResult');
+      result.innerHTML = `
+        <div class="list-row"><span>O1 ${target}</span><span class="tag">${cycle}</span></div>
+        <div class="list-row" style="margin-left:12px;">KR1 ROI≥3.2｜负责人：${role}｜截止 09/30</div>
+        <div class="list-row" style="margin-left:12px;">KR2 GMV 1200w｜负责人：投流主管</div>
+        <div class="list-row"><span>O2 新品月销 2000 单</span><span class="tag">商品运营</span></div>
+        <div class="list-row" style="margin-left:12px;">KR1 内容曝光 500w｜负责人：内容团队</div>
+        <div class="list-row" style="margin-left:12px;">背景：${background}</div>
+      `;
+    }
+
+    function openDrawer(text) {
+      document.getElementById('drawerContent').innerText = text;
+      document.getElementById('drawer').style.display = 'flex';
+    }
+
+    function closeDrawer() { document.getElementById('drawer').style.display = 'none'; }
+
+    function openPublishModal() { document.getElementById('publishModal').style.display = 'flex'; }
+    function closePublishModal() { document.getElementById('publishModal').style.display = 'none'; }
+
+    function answerQA() {
+      const val = document.getElementById('qaInput').value || '为什么 GMV 下降?';
+      document.getElementById('qaResult').innerText = `${val}：原因 1) 转化成本上升；2) 新品曝光不足；3) 老客复购下滑。建议：调优投流人群+创意、加大达人种草、推送私域召回，并同步到相关 KR。`;
+    }
+
+    function renderCharts() {
+      const trendCtx = document.getElementById('trendChart');
+      new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+          datasets: [
+            { label: 'GMV', data: [150, 160, 180, 200, 210, 230, 240], borderColor: '#2b64f2', backgroundColor: 'rgba(43,100,242,0.1)', tension: 0.4, fill: true },
+            { label: '投流消耗', data: [60, 65, 70, 72, 74, 80, 85], borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', tension: 0.4, fill: true }
+          ]
+        },
+        options: { plugins: { legend: { labels: { font: { family: varFont() } } } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      const roiCtx = document.getElementById('roiChart');
+      new Chart(roiCtx, {
+        type: 'bar',
+        data: {
+          labels: ['淘宝/天猫','抖音','小红书','腾讯广告','京东','唯品会'],
+          datasets: [{
+            label: 'ROI',
+            data: [3.4, 3.1, 2.8, 3.0, 2.9, 2.6],
+            backgroundColor: ['#2b64f2','#3f8cff','#5aa1ff','#7fb0ff','#9cc2ff','#c5d9ff'],
+            borderRadius: 8
+          }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function varFont(){ return getComputedStyle(document.documentElement).getPropertyValue('--font') || 'Inter'; }
+
+    document.addEventListener('DOMContentLoaded', renderCharts);
+  </script>
+</body>
+</html>
